@@ -73,7 +73,6 @@ Source: [https://omniweb.gsfc.nasa.gov/form/omni_min.html]
 src/        Application and analysis functions
 scripts/    Standalone scripts (static plots)
 data/raw/   Raw dataset
-docs/       Screenshots and background theory
 results/    Generated output
 ```
 
