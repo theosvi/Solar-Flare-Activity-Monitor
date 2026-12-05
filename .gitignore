@@ -1,0 +1,24 @@
+# MATLAB autosave and temporary files
+*.asv
+*.autosave
+*.m~
+*.mlx~
+
+# MATLAB generated code and caches
+slprj/
+codegen/
+*.mex*
+*.mlappinstall
+
+# Output files you can regenerate
+results/*
+!results/.gitkeep
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor files
+.vscode/
+.idea/
