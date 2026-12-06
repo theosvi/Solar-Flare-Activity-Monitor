@@ -16,7 +16,7 @@ May 2024 solar storm dataset.
 - Highlights storm periods directly on the plots
 - Compares conditions during storms with the rest of the data
 - Exports a screenshot of the dashboard
-- Dark theme
+
 
 ## Requirements
 
@@ -85,7 +85,7 @@ results/    Generated output
 
 ## Author
 
-Theodora Svintridi, Democritus University of Thrace, dept of Electrical and Computer Engineering, year 3s
+Theodora Svintridi, Democritus University of Thrace, dept of Electrical and Computer Engineering, year 3
 
 ## License
 
