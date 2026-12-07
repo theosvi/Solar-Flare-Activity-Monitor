@@ -95,8 +95,6 @@ Check the column order of the downloaded file against the table above.
 The app stops with a clear message if the file does not have 11 columns.
 If you edit a file by hand, keep only the numeric rows.
 
-[Optional: add one line about which dates you picked for the May 2024 file.]
-
 ### Resolution
 
 All development and testing used 1-minute data. The code reads the time
