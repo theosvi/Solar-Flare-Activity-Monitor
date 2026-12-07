@@ -2,14 +2,17 @@ function data = importSolarData(fname)
 
 %% 1. Locate and import dataset
 
-% Use the default dataset path if no file is provided
+% If no file is given, let the user choose one from data/raw
 if nargin < 1 || isempty(fname)
-    fname = fullfile('data','raw','may2024_solar_storm.lst');
+    fname = selectDataFile();
+    if isempty(fname)
+        error('No dataset selected.');
+    end
 end
 
 % Check whether the file exists
 if ~isfile(fname)
-    error('Dataset not found. Check the file path.');
+    error('Dataset not found: %s', fname);
 end
 
 % Import numerical data
@@ -22,7 +25,9 @@ if isempty(D)
 end
 
 if size(D,2) ~= 11
-    error('Incorrect dataset format. Expected 11 columns.');
+    error(['Incorrect dataset format. Expected 11 columns but found %d.' ...
+           ' The file must have: year, day of year, hour, minute, IMF,' ...
+           ' By, Bz, speed, density, temperature, beta.'], size(D,2));
 end
 
 fprintf('\nDataset successfully imported!\n');
@@ -72,11 +77,18 @@ data = table(t, IMF_Magnitude, By_GSM, Bz_GSM, ...
 
 data = sortrows(data, 'Time');
 
-%% 8. Check duplicate timestamps
+%% 8. Determine the time step of this dataset
 
 timeDifferences = diff(data.Time);
 
-duplicateRows = [false; timeDifferences == minutes(0)];
+step = median(timeDifferences);
+if isempty(step) || isnan(step) || step <= seconds(0)
+    step = minutes(1);
+end
+
+%% 9. Check duplicate timestamps
+
+duplicateRows = [false; timeDifferences == seconds(0)];
 numberOfDuplicates = sum(duplicateRows);
 
 fprintf('\n--- DUPLICATE TIMESTAMP CHECK ---\n');
@@ -88,17 +100,18 @@ else
     fprintf('No duplicate timestamps found.\n');
 end
 
-%% 9. Check missing timestamps
+%% 10. Check missing timestamps
 
-gapRows = find(timeDifferences > minutes(1));
+gapRows = find(timeDifferences > step);
 
-missingMinutes = sum(minutes(timeDifferences(gapRows)) - 1);
+missingTimestamps = sum(timeDifferences(gapRows) ./ step - 1);
 
 fprintf('\n--- MISSING TIMESTAMP CHECK ---\n');
+fprintf('Time step: %s\n', string(step));
 fprintf('Number of gaps: %d\n', numel(gapRows));
-fprintf('Missing minutes: %.0f\n', missingMinutes);
+fprintf('Missing timestamps: %.0f\n', missingTimestamps);
 
-%% 10. Display dataset information
+%% 11. Display dataset information
 
 fprintf('\n--- DATASET INFORMATION ---\n');
 
@@ -106,7 +119,7 @@ fprintf('First timestamp: %s\n', string(data.Time(1)));
 fprintf('Last timestamp:  %s\n', string(data.Time(end)));
 fprintf('Total records: %d\n', height(data));
 
-%% 11. Analyse missing measurements
+%% 12. Analyse missing measurements
 
 parameters = {'IMF_Magnitude', 'By_GSM', 'Bz_GSM', ...
               'Flow_Speed', 'Proton_Density', ...
@@ -129,7 +142,7 @@ for i = 1:7
 
 end
 
-%% 12. Display missing-data summary
+%% 13. Display missing-data summary
 
 missingDataSummary = table(parameters', ...
     validMeasurements, missingMeasurements, missingPercentage, ...

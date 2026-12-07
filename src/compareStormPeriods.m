@@ -52,15 +52,16 @@ for i = 1:numberOfParameters
     otherValues = otherData.(parameters{i});
 
     % Group A statistics
+    % (a NaN is appended so an empty group gives NaN instead of an error)
     highMean(i) = mean(highValues, 'omitnan');
     highMedian(i) = median(highValues, 'omitnan');
-    highMaximum(i) = max(highValues, [], 'omitnan');
+    highMaximum(i) = max([highValues; NaN], [], 'omitnan');
     highCount(i) = sum(~isnan(highValues));
 
     % Group B statistics
     otherMean(i) = mean(otherValues, 'omitnan');
     otherMedian(i) = median(otherValues, 'omitnan');
-    otherMaximum(i) = max(otherValues, [], 'omitnan');
+    otherMaximum(i) = max([otherValues; NaN], [], 'omitnan');
     otherCount(i) = sum(~isnan(otherValues));
 
 end

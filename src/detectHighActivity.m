@@ -64,13 +64,19 @@ highActivity = validCount >= 2 & conditionCount >= 2;
 
 timeDifferences = diff(data.Time);
 
+% Use the dataset's own time step (1 minute, 5 minutes, ...)
+step = median(timeDifferences);
+if isempty(step) || isnan(step) || step <= seconds(0)
+    step = minutes(1);
+end
+
 startFlags = highActivity & ...
     [true; ~highActivity(1:end-1) | ...
-    timeDifferences ~= minutes(1)];
+    timeDifferences ~= step];
 
 endFlags = highActivity & ...
     [~highActivity(2:end) | ...
-    timeDifferences ~= minutes(1); true];
+    timeDifferences ~= step; true];
 
 startIndices = find(startFlags);
 endIndices = find(endFlags);
@@ -87,7 +93,7 @@ durationMinutes = zeros(numberOfPeriods,1);
 for i = 1:numberOfPeriods
 
     durationMinutes(i) = ...
-        minutes(endTimes(i) - startTimes(i)) + 1;
+        minutes(endTimes(i) - startTimes(i) + step);
 
 end
 
@@ -135,7 +141,7 @@ if nargout == 0
 
     fprintf('\n--- HIGH-ACTIVITY DETECTION REPORT ---\n');
 
-    fprintf('Total detected high-activity minutes: %d\n', ...
+    fprintf('Total detected high-activity measurements: %d\n', ...
         sum(highActivity));
 
     fprintf('Total continuous periods detected: %d\n', ...
